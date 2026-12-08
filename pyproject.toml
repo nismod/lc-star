@@ -26,3 +26,9 @@ dev = [
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["lc_star", "damages"]
+
+[tool.pytest.ini_options]
+markers = ["integration: runs the Snakemake workflow on test data"]

@@ -1,0 +1,51 @@
+{
+  "shape": [
+    3,
+    4,
+    9
+  ],
+  "data_type": "bool",
+  "chunk_grid": {
+    "name": "regular",
+    "configuration": {
+      "chunk_shape": [
+        3,
+        4,
+        9
+      ]
+    }
+  },
+  "chunk_key_encoding": {
+    "name": "default",
+    "configuration": {
+      "separator": "/"
+    }
+  },
+  "fill_value": false,
+  "codecs": [
+    {
+      "name": "bytes"
+    },
+    {
+      "name": "zstd",
+      "configuration": {
+        "level": 0,
+        "checksum": false
+      }
+    }
+  ],
+  "attributes": {
+    "long_name": "Coastal flood inundation depth",
+    "units": "m",
+    "grid_mapping": "spatial_ref",
+    "coordinates": "spatial_ref"
+  },
+  "dimension_names": [
+    "rcp",
+    "epoch",
+    "return_period"
+  ],
+  "zarr_format": 3,
+  "node_type": "array",
+  "storage_transformers": []
+}

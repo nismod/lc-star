@@ -1,0 +1,12 @@
+configfile: "config/config.yaml"
+
+include: "0-preprocessing/cyclone.smk"
+include: "0-preprocessing/flood.smk"
+include: "0-preprocessing/transport.smk"
+include: "1-damage/damage.smk"
+
+wildcard_constraints:
+    layer = r"layer-\w+",
+    peril = r"peril-\w+",
+    subperil = r"subperil-\w+",
+    source = r"source-\w+",

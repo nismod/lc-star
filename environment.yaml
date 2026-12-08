@@ -6,12 +6,18 @@ channels:
   - nodefaults
 dependencies:
   - python=3.14
+  - c-compiler
+  - cxx-compiler
+  - cmake
+  - pip
   - pip:
       - -e .[dev]
-      - nismod-snail
+      - nismod-snail @ git+https://github.com/nismod/snail@v0.6.0
       - osmium
+      - snakemake>=9,<10
   - boto3
   - botocore
+  - dask
   - gdal
   - geopandas
   - jupyter
@@ -19,10 +25,15 @@ dependencies:
   - nbstripout
   - networkx
   - notebook
+  - openpyxl
   - shapely
   - pandas>=2,<3
   - pdoc
   - pyarrow
+  - pyogrio
+  - pyproj
   - pytest
+  - rasterio
+  - rioxarray
   - xarray
-  - zarr
+  - zarr>=3

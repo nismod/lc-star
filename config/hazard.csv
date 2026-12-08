@@ -1,0 +1,4 @@
+peril,subperil,source,path,variable,hazard,description
+flood,fluvial,jba,processed/hazard/rp/peril-flood/subperil-fluvial/source-jba.zarr,inundation_depth,jba_fluvial,JBA river flood depth
+flood,pluvial,jba,processed/hazard/rp/peril-flood/subperil-pluvial/source-jba.zarr,inundation_depth,jba_pluvial,JBA surface water flood depth
+flood,coastal,jba,processed/hazard/rp/peril-flood/subperil-coastal/source-jba.zarr,inundation_depth,jba_coastal,JBA coastal flood depth

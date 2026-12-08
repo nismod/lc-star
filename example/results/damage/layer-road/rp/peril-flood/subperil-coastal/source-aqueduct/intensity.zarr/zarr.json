@@ -1,0 +1,8 @@
+{
+  "attributes": {
+    "title": "Coastal flood depth, WRI Aqueduct Floods (with subsidence), clipped to Port Louis",
+    "source": "Ward et al., WRI Aqueduct Floods, CC-BY-4.0, via https://doi.org/10.5281/zenodo.23271097"
+  },
+  "zarr_format": 3,
+  "node_type": "group"
+}

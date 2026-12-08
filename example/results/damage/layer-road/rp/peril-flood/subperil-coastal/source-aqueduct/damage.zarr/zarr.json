@@ -1,0 +1,19 @@
+{
+  "attributes": {
+    "title": "Direct damages",
+    "hazard": "coastal_aqueduct",
+    "intensity_metric": "depth_m",
+    "hazard_path": "example/processed/hazard/rp/peril-flood/subperil-coastal.zarr",
+    "hazard_variable": "inundation_depth",
+    "scenario_dims": [
+      "rcp",
+      "epoch"
+    ],
+    "n_samples": 500,
+    "seed": 20261114,
+    "damage_config": "example/config/asset-type-cost-curves.xlsx",
+    "snail_metadata": "{\"road_major\": {\"n_active_split_cases\": 0}, \"road_minor\": {\"n_active_split_cases\": 0}}"
+  },
+  "zarr_format": 3,
+  "node_type": "group"
+}
