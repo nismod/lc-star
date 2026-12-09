@@ -3,7 +3,12 @@ import pytest
 import rioxarray  # noqa: F401
 import xarray as xr
 
-from damages.geozarr import check_coords_match_grid, geozarr_attrs, grid_from_geozarr_attrs, with_geozarr_attrs
+from damages.geozarr import (
+    check_coords_match_grid,
+    geozarr_attrs,
+    grid_from_geozarr_attrs,
+    with_geozarr_attrs,
+)
 
 
 def test_attrs_round_trip_to_grid():

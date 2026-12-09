@@ -26,6 +26,8 @@ import xarray as xr
 
 from damages.output import empty_summary_table, summary_table
 
+LOGGER = logging.getLogger(__name__)
+
 # Snakemake writes a .snakemake_timestamp file in directory outputs, which zarr reports when opening the store
 warnings.filterwarnings("ignore", message=r"Object at \.snakemake_timestamp is not recognized")
 
@@ -62,13 +64,13 @@ def main(damage_paths, output_path):
     if tables:
         table = pd.concat(tables, ignore_index=True)
     else:
-        logging.warning("No damage outputs to summarise (no layers or hazards configured?), writing an empty table")
+        LOGGER.warning("No damage outputs to summarise (no layers or hazards configured?), writing an empty table")
         table = empty_summary_table()
     if output_path.endswith(".parquet"):
         table.to_parquet(output_path, index=False)
     else:
         table.to_csv(output_path, index=False)
-    logging.info("Wrote %d rows to %s", len(table), output_path)
+    LOGGER.info("Wrote %d rows to %s", len(table), output_path)
 
 
 if __name__ == "__main__":

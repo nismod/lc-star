@@ -30,6 +30,7 @@ from snail.overlay import split_features
 from damages.geozarr import grid_from_geozarr_attrs
 from damages.quantity import asset_totals, conservation_mismatches, measure_splits
 
+LOGGER = logging.getLogger(__name__)
 REQUIRED_COLUMNS = ("asset_id", "asset_type")
 CONSERVATION_RTOL = 1e-3
 N_WORST = 5
@@ -52,7 +53,7 @@ def main(layer_path, hazard_path, output_path):
     features = features[features.geometry.notna() & ~features.geometry.is_empty]
 
     grid = grid_from_geozarr_attrs(zarr.open_group(hazard_path, mode="r").attrs.asdict())
-    logging.info("Splitting %d features on %dx%d grid", len(features), grid.width, grid.height)
+    LOGGER.info("Splitting %d features on %dx%d grid", len(features), grid.width, grid.height)
 
     splits = split_features(features, grid)
     totals = asset_totals(features, "asset_id")
@@ -60,7 +61,7 @@ def main(layer_path, hazard_path, output_path):
     mismatches = conservation_mismatches(totals, splits, "asset_id", CONSERVATION_RTOL)
     if len(mismatches):
         worst = ", ".join(f"{i} ({r:.1%} off)" for i, r in mismatches.rel_diff.head(N_WORST).items())
-        logging.warning(
+        LOGGER.warning(
             "%d assets have split lengths or areas differing from the unsplit asset by more than %.1f%%; worst: %s",
             len(mismatches),
             CONSERVATION_RTOL * 100,
@@ -68,7 +69,7 @@ def main(layer_path, hazard_path, output_path):
         )
     splits = splits.reset_index(drop=True)
     n_outside = int((splits.index_i < 0).sum())
-    logging.info("Wrote %d splits (%d outside grid)", len(splits), n_outside)
+    LOGGER.info("Wrote %d splits (%d outside grid)", len(splits), n_outside)
     splits.to_parquet(output_path)
 
 

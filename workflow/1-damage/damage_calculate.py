@@ -34,8 +34,16 @@ import zarr
 from damages.calculate import RETURN_PERIOD, sample_direct_damages, stack_cases
 from damages.config import read_damage_config
 from damages.output import build_datasets, empty_arrays, insert_arrays
-from damages.plan import CALCULATED, NOT_CONFIGURED, NOT_VULNERABLE, AssetTypePlan, plan_asset_type
+from damages.plan import (
+    CALCULATED,
+    NOT_CONFIGURED,
+    NOT_VULNERABLE,
+    AssetTypePlan,
+    plan_asset_type,
+)
 from damages.quantity import split_quantity
+
+LOGGER = logging.getLogger(__name__)
 
 # Snakemake writes a .snakemake_timestamp file in directory outputs, which zarr reports when opening the store
 warnings.filterwarnings("ignore", message=r"Object at \.snakemake_timestamp is not recognized")
@@ -123,11 +131,11 @@ def main(
         if plan.status == NOT_CONFIGURED:
             if strict:
                 raise click.ClickException(f"{asset_type}: {plan.reason}")
-            logging.warning("Skipping %s, damage will be NaN: %s", asset_type, plan.reason)
+            LOGGER.warning("Skipping %s, damage will be NaN: %s", asset_type, plan.reason)
             continue
 
         if plan.status == NOT_VULNERABLE:
-            logging.info("%s is not vulnerable to %s, damage is zero", asset_type, metric)
+            LOGGER.info("%s is not vulnerable to %s, damage is zero", asset_type, metric)
             for key in arrays:
                 group = key.split("/")[0]
                 if group == "split":
@@ -143,7 +151,7 @@ def main(
             continue
 
         cost, curves, weights = plan.cost, plan.curves, plan.weights
-        logging.info(
+        LOGGER.info(
             "%s: %d splits of %d assets, curves %s, cost %g %s",
             asset_type,
             len(split_pos),
@@ -212,7 +220,7 @@ def main(
     )
     for group, ds in datasets.items():
         ds.to_zarr(output_path, group=group, mode="w", consolidated=False)
-    logging.info("Wrote %s", output_path)
+    LOGGER.info("Wrote %s", output_path)
 
 
 if __name__ == "__main__":

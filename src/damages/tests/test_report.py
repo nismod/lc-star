@@ -13,7 +13,9 @@ SCRIPT = REPO / "workflow" / "1-damage" / "damage_report.py"
 
 
 def _run(*args):
-    return subprocess.run([sys.executable, str(SCRIPT), *map(str, args)], capture_output=True, text=True, cwd=REPO)
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), *map(str, args)], check=False, capture_output=True, text=True, cwd=REPO
+    )
 
 
 def test_report_example(tmp_path):

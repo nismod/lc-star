@@ -25,6 +25,7 @@ import xarray as xr
 from damages.geozarr import with_geozarr_attrs
 from damages.jba import RETURN_PERIODS, SUBPERILS, discover_rasters
 
+LOGGER = logging.getLogger(__name__)
 CHUNK_SIZE = 512
 GDAL_CACHE_BYTES = 128 * 1024 * 1024
 CRS = rasterio.crs.CRS.from_epsg(4326)
@@ -42,7 +43,7 @@ def prepare(input_dir: Path, subperil_name: str, bounds: tuple | None, output: P
         transform = reference.rio.transform()
         west, south, east, north = reference.rio.bounds()
 
-    logging.info("Preparing %s: %d rasters, grid %d x %d", subperil.name, len(rasters), len(x), len(y))
+    LOGGER.info("Preparing %s: %d rasters, grid %d x %d", subperil.name, len(rasters), len(x), len(y))
 
     parameter = subperil.parameter
     shape = (len(parameter.levels), len(RETURN_PERIODS), len(y), len(x))
@@ -79,7 +80,7 @@ def prepare(input_dir: Path, subperil_name: str, bounds: tuple | None, output: P
     with rasterio.Env(GDAL_CACHEMAX=GDAL_CACHE_BYTES, GDAL_PAM_ENABLED="NO"), dask.config.set(scheduler="synchronous"):
         ds.to_zarr(output, mode="w", zarr_format=3, consolidated=False, compute=False)
         for (level, rp), path in rasters.items():
-            logging.info(path)
+            LOGGER.info("%s", path)
             with rioxarray.open_rasterio(
                 path, masked=True, chunks={"band": 1, "y": CHUNK_SIZE, "x": CHUNK_SIZE}, cache=False
             ) as source:
@@ -110,7 +111,7 @@ def prepare(input_dir: Path, subperil_name: str, bounds: tuple | None, output: P
                     consolidated=False,
                     region={parameter.name: slice(ci, ci + 1), "return_period": slice(ri, ri + 1)},
                 )
-    logging.info("Wrote %s", output)
+    LOGGER.info("Wrote %s", output)
 
 
 @click.command()

@@ -4,7 +4,12 @@ import pytest
 import xarray as xr
 from snail.damages import PiecewiseLinearDamageCurve
 
-from damages.calculate import clean_intensity, sample_direct_damages, stack_cases, unstack_cases
+from damages.calculate import (
+    clean_intensity,
+    sample_direct_damages,
+    stack_cases,
+    unstack_cases,
+)
 from damages.config import CostParameters
 from damages.quantity import parse_cost_unit
 
@@ -112,16 +117,16 @@ def test_stack_unstack_cases():
 def test_missing_case_given_explicitly():
     # all splits dry or outside the grid, but the hazard has data: zero damage, not missing
     intensity = np.full((2, 2, 3), np.nan)
-    kwargs = dict(
-        asset_index=np.array([0, 1]),
-        quantity=np.array([1.0, 1.0]),
-        return_periods=[10, 100, 1000],
-        curves={"linear": LINEAR},
-        curve_weights={"linear": 1.0},
-        cost=_cost(),
-        n_samples=20,
-        seed=1,
-    )
+    kwargs = {
+        "asset_index": np.array([0, 1]),
+        "quantity": np.array([1.0, 1.0]),
+        "return_periods": [10, 100, 1000],
+        "curves": {"linear": LINEAR},
+        "curve_weights": {"linear": 1.0},
+        "cost": _cost(),
+        "n_samples": 20,
+        "seed": 1,
+    }
     inferred = sample_direct_damages(intensity, **kwargs)
     assert np.isnan(inferred.asset_cost).all()
     given = sample_direct_damages(intensity, missing_case=np.array([False, True]), **kwargs)

@@ -200,18 +200,18 @@ def sample_direct_damages(
     asset_active = np.zeros((n_assets, n_case), dtype=bool)
     np.logical_or.at(asset_active, asset_index, active)
 
-    common = dict(
-        asset_id="entity",
-        quantity="quantity",
-        scenario="case",
-        intensity_columns=intensity_columns,
-        hazard_cv=hazard_cv,
-        curves=dict(curves),
-        curve_weights=dict(curve_weights),
-        eta_sd=eta_sd,
-        n_samples=n_samples,
-        seed=seed,
-    )
+    common = {
+        "asset_id": "entity",
+        "quantity": "quantity",
+        "scenario": "case",
+        "intensity_columns": intensity_columns,
+        "hazard_cv": hazard_cv,
+        "curves": dict(curves),
+        "curve_weights": dict(curve_weights),
+        "eta_sd": eta_sd,
+        "n_samples": n_samples,
+        "seed": seed,
+    }
     metadata: dict[str, Any] = {}
 
     if active.any():

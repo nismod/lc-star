@@ -27,6 +27,8 @@ import xarray as xr
 from damages.geozarr import check_coords_match_grid, grid_from_geozarr_attrs
 from damages.intensity import SPLIT, split_intensity
 
+LOGGER = logging.getLogger(__name__)
+
 
 @click.command()
 @click.option("--splits", "splits_path", required=True, type=click.Path(exists=True, dir_okay=False))
@@ -45,7 +47,7 @@ def main(splits_path, hazard_path, variable, output_path):
     check_coords_match_grid(hazard[x_dim].values, hazard[y_dim].values, grid)
 
     da = hazard[variable]
-    logging.info("Looking up %s %s for %d splits", variable, dict(da.sizes), len(splits))
+    LOGGER.info("Looking up %s %s for %d splits", variable, dict(da.sizes), len(splits))
     intensity = split_intensity(da, splits, spatial_dims=(y_dim, x_dim))
     intensity = intensity.rename("intensity").astype("float32")
     intensity.attrs = {**da.attrs, "hazard_path": str(hazard_path), "hazard_variable": variable}
@@ -61,7 +63,7 @@ def main(splits_path, hazard_path, variable, output_path):
     ds["has_data"] = da.notnull().any(dim=[y_dim, x_dim]).compute()
     ds.attrs = {k: v for k, v in hazard.attrs.items() if not k.startswith(("spatial:", "proj:", "zarr_conventions"))}
     ds.to_zarr(output_path, mode="w", consolidated=False)
-    logging.info("Wrote %s", output_path)
+    LOGGER.info("Wrote %s", output_path)
 
 
 if __name__ == "__main__":

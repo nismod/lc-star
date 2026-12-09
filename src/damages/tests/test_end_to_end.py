@@ -31,7 +31,11 @@ DIMS = ("epoch", "return_period", "quantile")
 
 def run_script(name, *args):
     return subprocess.run(
-        [sys.executable, str(WORKFLOW / name), *map(str, args)], capture_output=True, text=True, cwd=REPO
+        [sys.executable, str(WORKFLOW / name), *map(str, args)],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=REPO,
     )
 
 
@@ -138,16 +142,16 @@ def dataset(tmp_path_factory) -> Dataset:
     layers = {}
     for name, assets in syn.layers().items():
         out = output_dir(data, name)
-        group = lambda g: xr.open_zarr(out / "damage.zarr", group=g, consolidated=False).load()  # noqa: E731
+        damage_path = out / "damage.zarr"
         layers[name] = Layer(
             name=name,
             assets=assets,
             expected=syn.expected_damages(assets),
             split=gpd.read_parquet(out / "split.gpq"),
             intensity=xr.open_zarr(out / "intensity.zarr", consolidated=False)["intensity"].load(),
-            split_damage=group("split"),
-            asset_damage=group("asset"),
-            type_damage=group("asset_type"),
+            split_damage=xr.open_zarr(damage_path, group="split", consolidated=False).load(),
+            asset_damage=xr.open_zarr(damage_path, group="asset", consolidated=False).load(),
+            type_damage=xr.open_zarr(damage_path, group="asset_type", consolidated=False).load(),
         )
     return Dataset(data, inputs, layers, pd.read_csv(summary_path), split_logs)
 

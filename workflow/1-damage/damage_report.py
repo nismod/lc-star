@@ -36,7 +36,12 @@ import pandas as pd
 import pyarrow.parquet as pq
 import xarray as xr
 
-from damages.config import ConfigError, DamageConfig, read_damage_config, validate_damage_config
+from damages.config import (
+    ConfigError,
+    DamageConfig,
+    read_damage_config,
+    validate_damage_config,
+)
 from damages.geozarr import check_coords_match_grid, grid_from_geozarr_attrs
 from damages.metadata import TABLES, load_metadata_table
 from damages.plan import CALCULATED, NOT_CONFIGURED, NOT_VULNERABLE, plan_asset_type
@@ -100,7 +105,7 @@ def check_layer(name: str, path: Path, config: DamageConfig | None) -> LayerChec
     try:
         columns = pq.read_schema(path).names
         frame = gpd.read_parquet(path)
-    except Exception as err:
+    except Exception as err:  # noqa: BLE001 - Record reader failures and continue checking other inputs.
         check.status = INVALID
         check.problems.append(f"could not read: {err}")
         return check
@@ -152,7 +157,7 @@ def check_hazard(row, data_root: Path, config: DamageConfig | None) -> HazardChe
         return check
     try:
         ds = xr.open_zarr(check.path, consolidated=False)
-    except Exception as err:
+    except Exception as err:  # noqa: BLE001 - Record reader failures and continue checking other inputs.
         check.status = INVALID
         check.problems.append(f"could not open: {err}")
         return check
@@ -339,10 +344,14 @@ def build_report(data_root: Path, layers_path: Path, hazards_path: Path, config_
     lines += [
         f"- Layers: {sum(c.status == OK for c in layers)} of {len(layers)} available",
         f"- Hazards: {sum(c.status == OK for c in hazards)} of {len(hazards)} available",
-        f"- Layer x hazard damage outputs: {run_counts['done']} done, {run_counts['to run']} to run, "
-        f"{run_counts['stale']} stale, {run_counts['blocked']} blocked",
-        f"- Asset type x hazard: {counts[CALCULATED]} will be calculated, {counts[NOT_VULNERABLE]} not vulnerable "
-        f"(zero damage), {counts[NOT_CONFIGURED]} missing configuration (NaN damage, or an error if strict)",
+        (
+            f"- Layer x hazard damage outputs: {run_counts['done']} done, {run_counts['to run']} to run, "
+            f"{run_counts['stale']} stale, {run_counts['blocked']} blocked"
+        ),
+        (
+            f"- Asset type x hazard: {counts[CALCULATED]} will be calculated, {counts[NOT_VULNERABLE]} not vulnerable "
+            f"(zero damage), {counts[NOT_CONFIGURED]} missing configuration (NaN damage, or an error if strict)"
+        ),
         f"- Damage configuration problems: {len(config_problems)}",
         f"- Layer and hazard table problems: {len(metadata_problems)}",
         "",
