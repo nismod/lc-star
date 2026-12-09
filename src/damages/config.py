@@ -9,11 +9,14 @@ curves. Each worksheet is a table; see the README sheet of the workbook and
 - ``hazard`` (hazard, intensity_metric, source, description)
 - ``asset-type-hazard-vulnerability`` (asset_type, hazard_intensity_metric, vulnerable)
 - ``asset-type-cost`` (asset_type, cost_unit, cost_mean, cost_systemic_cv, cost_asset_cv, source)
-- ``damage-curves`` (curve_id, hazard_intensity_metric, source, notes)
+- ``damage-curves`` (curve_id, hazard_intensity_metric, source, notes, optional snail_curve_id)
 - ``damage-curve-data`` (curve_id, hazard_intensity, damage_fraction)
 - ``asset-type-damage-curve`` (asset_type, hazard_intensity_metric, curve_id, curve_weight)
 
 Impairment curve sheets may be present and are ignored here.
+
+A populated ``snail_curve_id`` selects a curve from Snail's packaged library.
+Curves with a blank reference use points from ``damage-curve-data``.
 
 Formula cells are read using the values cached by the spreadsheet
 application when the file was last saved.
@@ -24,6 +27,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from snail import damage_library
 from snail.damages import PiecewiseLinearDamageCurve
 
 from damages.quantity import CostUnit, parse_cost_unit
@@ -133,8 +137,24 @@ class DamageConfig:
         weight = pd.to_numeric(rows["curve_weight"], errors="coerce")
         return weight.groupby(rows["curve_id"], sort=False).sum().astype(float).to_dict()
 
+    def _load_snail_curve(self, curve_id: str) -> PiecewiseLinearDamageCurve | None:
+        if "snail_curve_id" not in self.curves.columns:
+            return None
+        references = self.curves.loc[self.curves.curve_id == curve_id, "snail_curve_id"]
+        references = references[~_blank(references)]
+        if references.empty:
+            return None
+        snail_curve_id = str(references.iloc[0]).strip()
+        try:
+            return damage_library.load_curve(snail_curve_id)
+        except KeyError as err:
+            raise ConfigError(f"Unknown Snail curve {snail_curve_id!r} for damage curve {curve_id!r}") from err
+
     def curve(self, curve_id: str) -> PiecewiseLinearDamageCurve:
-        """Piecewise linear damage curve built from the curve data sheet."""
+        """Load a packaged Snail curve or build one from workbook points."""
+        snail_curve = self._load_snail_curve(curve_id)
+        if snail_curve is not None:
+            return snail_curve
         data = self.curve_data.loc[self.curve_data.curve_id == curve_id].dropna(
             subset=["hazard_intensity", "damage_fraction"]
         )
@@ -279,7 +299,15 @@ def validate_damage_config(config: DamageConfig) -> list[str]:
             problems.append(f"asset-type-damage-curve: {row.asset_type} / {row.curve_id} needs a non-negative weight")
 
     used_curves = set(config.asset_curves.curve_id.dropna())
-    for curve_id in sorted(used_curves & curve_ids):
+    for curve_id in sorted(curve_ids):
+        try:
+            if config._load_snail_curve(curve_id) is not None:
+                continue
+        except ConfigError as err:
+            problems.append(f"damage-curves: {err}")
+            continue
+        if curve_id not in used_curves:
+            continue
         data = config.curve_data.loc[config.curve_data.curve_id == curve_id]
         if data.empty:
             problems.append(f"damage-curve-data: no data points for curve {curve_id!r}")

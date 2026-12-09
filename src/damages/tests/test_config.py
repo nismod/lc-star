@@ -2,7 +2,13 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from damages.config import SHEETS, ConfigError, parse_vulnerable, read_damage_config, validate_damage_config
+from damages.config import (
+    SHEETS,
+    ConfigError,
+    parse_vulnerable,
+    read_damage_config,
+    validate_damage_config,
+)
 
 
 def test_read_example_config(example_config_path):
@@ -27,6 +33,38 @@ def _write(tmp_path, tables):
         for sheet, table in tables.items():
             table.to_excel(writer, sheet_name=sheet, index=False)
     return path
+
+
+def test_snail_curve_reference(tmp_path, example_config_path):
+    tables = pd.read_excel(example_config_path, sheet_name=None)
+    curve_id = "nirandjan_F7.8"
+    definitions = tables["damage-curves"]
+    definitions["snail_curve_id"] = np.where(definitions.curve_id == curve_id, " F7.8 ", "")
+    points = tables["damage-curve-data"]
+    tables["damage-curve-data"] = points[points.curve_id != curve_id]
+    config = read_damage_config(_write(tmp_path, tables))
+
+    assert validate_damage_config(config) == []
+    curves, weights = config.curves_for("road_minor", "depth_m")
+    assert weights == {curve_id: 0.5, "nirandjan_F7.9": 0.5}
+    embedded = read_damage_config(example_config_path)
+    depths = np.array([0.0, 0.2, 1.0, 3.0, 6.0])
+    for key, curve in curves.items():
+        np.testing.assert_allclose(curve.damage_fraction(depths), embedded.curve(key).damage_fraction(depths))
+
+
+def test_unknown_snail_curve_is_reported(tmp_path):
+    tables = _tables()
+    tables["damage-curves"]["snail_curve_id"] = ["F7.999", "W999"]
+    # Keep c1's embedded points and make the other curve unassigned.
+    tables["asset-type-damage-curve"] = tables["asset-type-damage-curve"].query("curve_id != 'c2'")
+    config = read_damage_config(_write(tmp_path, tables))
+
+    with pytest.raises(ConfigError, match="Unknown Snail curve 'F7.999' for damage curve 'c1'"):
+        config.curve("c1")
+    problems = validate_damage_config(config)
+    assert "damage-curves: Unknown Snail curve 'F7.999' for damage curve 'c1'" in problems
+    assert "damage-curves: Unknown Snail curve 'W999' for damage curve 'c2'" in problems
 
 
 def _tables():

@@ -507,6 +507,7 @@ def test_snakemake_workflow(dataset, tmp_path):
         "damage:\n"
         f"  config: '{inputs['workbook']}'\n"
         f"  n_samples: {N_SAMPLES}\n"
+        "  quantiles: [0.05, 0.5, 0.95]\n"  # Match the direct CLI calls in the dataset fixture.
         "  strict: false\n"
     )
     target = data / "results" / "damage" / "summary.csv"
