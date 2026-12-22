@@ -87,3 +87,6 @@ venv.bak/
 
 # PyPI configuration file
 .pypirc
+
+#config
+config/asset-type-cost-curves.xlsx

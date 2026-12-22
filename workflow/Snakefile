@@ -3,6 +3,9 @@ configfile: "config/config.yaml"
 include: "0-preprocessing/cyclone.smk"
 include: "0-preprocessing/flood.smk"
 include: "0-preprocessing/transport.smk"
+include: "0-preprocessing/buildings.smk"
+include: "0-preprocessing/water.smk"
+include: "0-preprocessing/landslide.smk"
 include: "1-damage/damage.smk"
 
 wildcard_constraints:
