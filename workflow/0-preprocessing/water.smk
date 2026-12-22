@@ -24,7 +24,7 @@ rule prepare_water_potable:
         layers = expand("{{data}}/incoming/asset/water/{layer}.gpkg", layer=WATER_POTABLE_LAYERS),
         script = "workflow/0-preprocessing/water_prepare_potable.py",
     output:
-        potable = "{data}/processed/asset/water/potable.gpq",
+        potable = "{data}/processed/asset/water/potable-water.gpq",
     params:
         inputs = gpkg_inputs,
     shell:
@@ -36,7 +36,7 @@ rule prepare_water_waste:
         layers = expand("{{data}}/incoming/asset/water/{layer}.gpkg", layer=WATER_WASTE_LAYERS),
         script = "workflow/0-preprocessing/water_prepare_waste.py",
     output:
-        waste = "{data}/processed/asset/water/waste.gpq",
+        waste = "{data}/processed/asset/water/waste-water.gpq",
     params:
         inputs = gpkg_inputs,
     shell:
